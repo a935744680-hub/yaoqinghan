@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>邀请函</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --red: #a81d20;
+  --gold: #c8a54a;
+  --gold-light: #e8d48b;
+  --beige: #ffeecc;
+  --bg-dark: #1a0a0a;
+}
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg-dark);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =========== PAGE CONTAINER =========== */
+.page-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  perspective: 1500px;
+}
+
+/* =========== INVITATION CARD =========== */
+.invitation-card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.invitation-card.flipped {
+  transform: rotateY(-180deg);
+}
+
+/* =========== CARD FACES =========== */
+.card-face {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.card-face.back {
+  transform: rotateY(180deg);
+}
+
+.card-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* =========== TAP HINT =========== */
+.tap-hint {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold-light);
+  font-size: 13px;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: hintPulse 2s ease-in-out infinite;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tap-hint.show {
+  opacity: 1;
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 0.9; transform: translateX(-50%) translateY(-6px); }
+}
+
+/* =========== TOP BAR =========== */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.top-bar.show { opacity: 1; }
+
+.page-indicator {
+  color: rgba(255,255,255,0.8);
+  font-size: 14px;
+  letter-spacing: 4px;
+}
+
+.page-indicator span {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  margin: 0 4px;
+  transition: all 0.3s;
+}
+
+.page-indicator span.active {
+  background: var(--gold-light);
+  box-shadow: 0 0 8px var(--gold);
+  width: 24px;
+  border-radius: 3px;
+}
+
+/* =========== FLOATING ACTION BUTTONS =========== */
+.fab-container {
+  position: fixed;
+  bottom: 30px;
+  left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.8s;
+}
+
+.fab-container.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fab-btn {
+  flex: 1;
+  max-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(168,29,32,0.92), rgba(128,20,22,0.92));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: white;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  border: 1px solid rgba(200,165,74,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.fab-btn::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.fab-btn:active::after { opacity: 1; }
+
+.fab-btn .icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.fab-btn .label {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.fab-btn:active {
+  transform: scale(0.92);
+}
+
+.fab-btn.map-btn {
+  background: linear-gradient(135deg, rgba(168,29,32,0.95), rgba(200,60,30,0.9));
+  border-color: var(--gold);
+}
+
+.fab-btn.map-btn .icon { color: var(--gold-light); }
+
+/* =========== OVERLAY / MODAL =========== */
+.overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 200;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.overlay-content {
+  width: 92%;
+  max-height: 88vh;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.overlay.active .overlay-content {
+  transform: scale(1) translateY(0);
+}
+
+.overlay-content img {
+  width: 100%;
+  display: block;
+}
+
+.map-marker {
+  position: absolute;
+  /* Marker will be placed at 50% 60% by default, adjustable */
+  top: 55%;
+  left: 48%;
+  transform: translate(-50%, -100%);
+  z-index: 10;
+}
+
+.map-marker .pin {
+  width: 40px;
+  height: 40px;
+  position: relative;
+}
+
+.map-marker .pin-body {
+  width: 24px;
+  height: 36px;
+  background: linear-gradient(180deg, #e03030, #a02020);
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  margin: 0 auto;
+  box-shadow: 0 3px 10px rgba(200,0,0,0.4);
+  border: 2px solid white;
+  animation: markerBounce 2s ease-in-out infinite;
+}
+
+.map-marker .pin-dot {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.map-marker .pin-shadow {
+  width: 20px;
+  height: 6px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.3) 0%, transparent 70%);
+  margin: -2px auto 0;
+  border-radius: 50%;
+  animation: markerShadow 2s ease-in-out infinite;
+}
+
+@keyframes markerBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes markerShadow {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(0.7); opacity: 0.6; }
+}
+
+.map-actions {
+  position: absolute;
+  bottom: 20px;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  z-index: 10;
+}
+
+.map-action-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.map-action-btn.nav-btn {
+  background: linear-gradient(135deg, #c8a54a, #a88530);
+  color: white;
+}
+
+.map-action-btn.close-btn {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.map-action-btn:active { transform: scale(0.95); }
+
+/* =========== INFO OVERLAY =========== */
+.info-content {
+  width: 92%;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #2a1212, #1a0a0a);
+  border-radius: 20px;
+  padding: 30px 24px;
+  border: 1px solid rgba(200,165,74,0.2);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.overlay.active .info-content {
+  transform: scale(1) translateY(0);
+}
+
+.info-title {
+  text-align: center;
+  font-size: 22px;
+  color: var(--gold-light);
+  letter-spacing: 6px;
+  margin-bottom: 6px;
+}
+
+.info-divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 12px auto 20px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(200,165,74,0.1);
+}
+
+.info-item:last-child { border-bottom: none; }
+
+.info-item .ico { font-size: 20px; flex-shrink: 0; }
+
+.info-item .detail {
+  font-size: 14px;
+  color: rgba(255,238,204,0.9);
+  line-height: 1.6;
+}
+
+.info-item .detail strong {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+/* =========== CLOSE BUTTON =========== */
+.close-overlay {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+  transition: all 0.25s;
+}
+
+.close-overlay:active {
+  background: rgba(255,255,255,0.3);
+  transform: scale(0.9);
+}
+
+/* =========== ENTRANCE =========== */
+.entrance-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 300;
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease 2.2s;
+}
+
+.entrance-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entrance-inner {
+  text-align: center;
+  animation: entranceAnim 2.5s ease forwards;
+}
+
+.entrance-inner .envelope-icon {
+  font-size: 60px;
+  display: block;
+  margin-bottom: 16px;
+  animation: envelopeFloat 1.5s ease-in-out infinite;
+}
+
+.entrance-inner p {
+  color: var(--gold-light);
+  font-size: 16px;
+  letter-spacing: 4px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 1s forwards;
+}
+
+@keyframes envelopeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========== RESPONSIVE =========== */
+@media (max-width: 400px) {
+  .fab-btn { padding: 8px 6px; }
+  .fab-btn .icon { font-size: 20px; }
+  .fab-btn .label { font-size: 10px; }
+  .fab-container { gap: 8px; padding: 0 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== ENTRANCE ========== -->
+<div class="entrance-overlay" id="entrance">
+  <div class="entrance-inner">
+    <span class="envelope-icon">✉️</span>
+    <p>您有一封邀请函</p>
+  </div>
+</div>
+
+<!-- ========== TOP BAR ========== -->
+<div class="top-bar" id="topBar">
+  <div class="page-indicator">
+    <span id="dot0" class="active"></span>
+    <span id="dot1"></span>
+  </div>
+</div>
+
+<!-- ========== PAGE CONTAINER ========== -->
+<div class="page-container" id="pageContainer">
+  <div class="invitation-card" id="invitationCard">
+
+    <!-- Front Face -->
+    <div class="card-face front">
+      <img src="front.png" alt="邀请函封面" draggable="false">
+      <div class="tap-hint show" id="tapHint">轻触翻页 ▸</div>
+    </div>
+
+    <!-- Back Face -->
+    <div class="card-face back">
+      <img src="back.png" alt="邀请函详情" draggable="false">
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== FLOATING BUTTONS ========== -->
+<div class="fab-container" id="fabContainer">
+  <button class="fab-btn map-btn" onclick="openMap()">
+    <span class="icon">📍</span>
+    <span class="label">查看地图</span>
+  </button>
+  <button class="fab-btn" onclick="openInfo()">
+    <span class="icon">📋</span>
+    <span class="label">活动详情</span>
+  </button>
+  <button class="fab-btn" onclick="callContact()">
+    <span class="icon">📞</span>
+    <span class="label">联系电话</span>
+  </button>
+</div>
+
+<!-- ========== MAP OVERLAY ========== -->
+<div class="overlay" id="mapOverlay">
+  <button class="close-overlay" onclick="closeMap()">✕</button>
+  <div class="overlay-content">
+    <img src="map.png" alt="活动地图" draggable="false">
+    <!-- Pulsing map marker -->
+    <div class="map-marker" id="mapMarker">
+      <div class="pin">
+        <div class="pin-body">
+          <div class="pin-dot"></div>
+        </div>
+      </div>
+      <div class="pin-shadow"></div>
+    </div>
+    <div class="map-actions">
+      <button class="map-action-btn nav-btn" onclick="navigate()">
+        🚗 导航到此处
+      </button>
+      <button class="map-action-btn close-btn" onclick="closeMap()">
+        关闭
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== INFO OVERLAY ========== -->
+<div class="overlay" id="infoOverlay">
+  <div class="info-content">
+    <div class="info-title">活 动 详 情</div>
+    <div class="info-divider"></div>
+    <div class="info-item">
+      <span class="ico">📅</span>
+      <div class="detail"><strong>活动时间</strong><br>敬请关注邀请函内容</div>
+    </div>
+    <div class="info-item">
+      <span class="ico">📍</span>
+      <div class="detail"><strong>活动地点</strong><br>详见地图标识</div>
+    </div>
+    <div class="info-item">
+      <span class="ico">📞</span>
+      <div class="detail"><strong>联系电话</strong><br>点击下方「联系电话」按钮拨打</div>
+    </div>
+    <div class="info-item" style="text-align:center;padding-top:20px;border:none;">
+      <div class="detail" style="font-size:13px;color:var(--gold);width:100%;">
+        诚挚期待您的光临
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ========== STATE ==========
+  let isFlipped = false;
+  let isAnimating = false;
+
+  // ========== ELEMENTS ==========
+  const card = document.getElementById('invitationCard');
+  const dots = [document.getElementById('dot0'), document.getElementById('dot1')];
+  const tapHint = document.getElementById('tapHint');
+  const topBar = document.getElementById('topBar');
+  const fabContainer = document.getElementById('fabContainer');
+  const entrance = document.getElementById('entrance');
+  const mapOverlay = document.getElementById('mapOverlay');
+  const infoOverlay = document.getElementById('infoOverlay');
+
+  // ========== FLIP FUNCTION ==========
+  function toggleFlip() {
+    if (isAnimating) return;
+    isAnimating = true;
+    isFlipped = !isFlipped;
+    card.classList.toggle('flipped', isFlipped);
+    dots[0].classList.toggle('active', !isFlipped);
+    dots[1].classList.toggle('active', isFlipped);
+    tapHint.classList.toggle('show', !isFlipped);
+    setTimeout(() => { isAnimating = false; }, 1000);
+  }
+
+  // Tap on card to flip
+  document.querySelector('.page-container').addEventListener('click', (e) => {
+    if (e.target === document.querySelector('.page-container') || 
+        e.target.closest('.card-face')) {
+      toggleFlip();
+    }
+  });
+
+  // ========== SWIPE SUPPORT ==========
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 60) {
+      const dir = diff > 0 ? 'right' : 'left';
+      if ((dir === 'left' && !isFlipped) || (dir === 'right' && isFlipped)) {
+        toggleFlip();
+      }
+    }
+  }, { passive: true });
+
+  // ========== KEYBOARD ==========
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') toggleFlip();
+    if (e.key === 'Escape') { closeMap(); closeInfo(); }
+  });
+
+  // ========== OVERLAYS ==========
+  window.openMap = function() {
+    mapOverlay.classList.add('active');
+  };
+
+  window.closeMap = function() {
+    mapOverlay.classList.remove('active');
+  };
+
+  window.openInfo = function() {
+    infoOverlay.classList.add('active');
+  };
+
+  window.closeInfo = function() {
+    infoOverlay.classList.remove('active');
+  };
+
+  window.callContact = function() {
+    // Replace with actual phone number
+    window.location.href = 'tel:17614899103';
+  };
+
+  window.navigate = function() {
+    // Replace with actual coordinates
+    const lat = 40.3411, lng = 107.0217; // 巴彦高勒站
+    const url = 'https://uri.amap.com/marker?position=' + lng + ',' + lat + '&name=巴彦高勒站';
+    window.open(url, '_blank');
+  };
+
+  // Click overlay background to close
+  mapOverlay.addEventListener('click', (e) => {
+    if (e.target === mapOverlay) closeMap();
+  });
+  infoOverlay.addEventListener('click', (e) => {
+    if (e.target === infoOverlay) closeInfo();
+  });
+
+  // ========== ENTRANCE SEQUENCE ==========
+  setTimeout(() => {
+    entrance.classList.add('hidden');
+    setTimeout(() => {
+      topBar.classList.add('show');
+      fabContainer.classList.add('show');
+    }, 300);
+  }, 2800);
+
+  // ========== PREVENT DOUBLE-TAP ZOOM ==========
+  document.addEventListener('dblclick', (e) => e.preventDefault());
+
+})();
+</script>
+
+</body>
+</html>
